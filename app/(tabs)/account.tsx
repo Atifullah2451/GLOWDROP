@@ -346,7 +346,7 @@ export default function AccountScreen() {
           </View>
           <ThemedText style={styles.emptyTitle}>Connect your Glowdrop</ThemedText>
           <ThemedText style={styles.body}>
-            Add Firebase settings to your local .env file to enable sign-in and booking history.
+            Add the required EXPO_PUBLIC_FIREBASE_* values to the EAS preview environment or your local .env file to enable sign-in and booking history.
           </ThemedText>
         </View>
       ) : !user ? (

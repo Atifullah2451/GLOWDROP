@@ -148,7 +148,7 @@ export default function ProductsScreen() {
             style={styles.productCard}
           >
             <View style={styles.imageWrap}>
-              <Image source={product.image} style={styles.productImage} resizeMode="cover" />
+              <Image source={product.image} style={styles.productImage} resizeMode="contain" />
               <View style={styles.skinTypeBadge}>
                 <ThemedText style={styles.skinType}>{product.category}</ThemedText>
               </View>
@@ -318,8 +318,13 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     elevation: 2,
   },
-  imageWrap: { position: "relative", backgroundColor: "#F3EAE4" },
-  productImage: { width: "100%", aspectRatio: 0.92, backgroundColor: "#F3EAE4" },
+  imageWrap: {
+    position: "relative",
+    aspectRatio: 1.1,
+    maxHeight: 156,
+    backgroundColor: "#F3EAE4",
+  },
+  productImage: { width: "100%", height: "100%", backgroundColor: "#F3EAE4" },
   skinTypeBadge: {
     position: "absolute",
     left: 8,

@@ -71,7 +71,9 @@ export default function AuthHomeScreen() {
       return;
     }
     if (!auth) {
-      setError("Firebase is not configured. Add the required values to your local .env file.");
+      setError(
+        "Firebase is not configured for this build. Add the required EXPO_PUBLIC_FIREBASE_* values to the EAS preview environment or your local .env file."
+      );
       return;
     }
 
