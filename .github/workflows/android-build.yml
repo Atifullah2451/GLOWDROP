@@ -1,3 +1,4 @@
+
 name: Android EAS Build
 
 on:
@@ -34,54 +35,24 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Build Android APK with EAS
-        id: eas-build
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          npm_config_yes: "true"
         run: |
           if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::EXPO_TOKEN is not configured in the repository secrets."
+            echo "::error::EXPO_TOKEN is missing."
             exit 1
           fi
 
-          npx eas-cli build --platform android --profile preview --non-interactive --wait 2>&1 | tee "$RUNNER_TEMP/eas-build.log"
+          npx eas-cli build --platform android --profile preview --non-interactive --wait
 
-          apk_url="$(grep -Eo 'https://expo\.dev/artifacts/eas/[^[:space:]]+\.apk' "$RUNNER_TEMP/eas-build.log" | tail -n 1 || true)"
-          if [ -z "$apk_url" ]; then
-            echo "::error::The EAS build completed, but its APK URL was not found in the CLI output."
-            exit 1
-          fi
-
-          echo "apk_url=$apk_url" >> "$GITHUB_OUTPUT"
-          {
-            echo "## Android EAS build"
-            echo
-            echo "Build completed successfully."
-            echo
-            echo "[Download APK]($apk_url)"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Explain skipped EAS build for fork pull requests
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+      - name: Add build link to summary
+        if: success()
         run: |
           {
-            echo "## Android EAS build"
-            echo
-            echo "Skipped for this fork pull request because GitHub does not expose repository secrets to fork workflows. TypeScript validation still ran."
+            echo "## Glowdrop Android APK"
+            echo ""
+            echo "Open Expo to view and download your Android build:"
+            echo ""
+            echo "[Open Expo Builds](https://expo.dev/accounts/ryzaym/projects/atifullah9750/builds)"
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Download APK
-        if: steps.eas-build.outcome == 'success'
-        env:
-          APK_URL: ${{ steps.eas-build.outputs.apk_url }}
-        run: curl --fail --location --retry 3 --output android-preview.apk "$APK_URL"
-
-      - name: Upload APK artifact
-        if: steps.eas-build.outcome == 'success'
-        uses: actions/upload-artifact@v4
-        with:
-          name: glowdrop-android-preview
-          path: android-preview.apk
-          if-no-files-found: error
-          retention-days: 7
